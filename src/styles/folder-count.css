@@ -1,0 +1,13 @@
+.nav-folder-title[data-count]::after {
+    content: attr(data-count);
+    display: inline-block;
+    position: relative;
+    font-size: calc(100% * 0.8);
+    margin-right: 4px;
+    padding: 2px 0;
+    transition: opacity 100ms ease-in-out;
+}
+
+body:not(.oz-show-all-num) .nav-folder:not(.is-collapsed) > .nav-folder-title.oz-with-subfolder[data-count]::after {
+    opacity: 0;
+}

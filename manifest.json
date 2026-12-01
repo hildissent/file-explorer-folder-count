@@ -1,0 +1,10 @@
+{
+    "id": "file-explorer-folder-count",
+    "name": "File Explorer Folder Count",
+    "version": "1.0.0",
+    "minAppVersion": "1.2.0",
+    "description": "Show note counts in the file explorer for specific folders only.",
+    "author": "hildy",
+    "authorUrl": "",
+    "isDesktopOnly": false
+}
