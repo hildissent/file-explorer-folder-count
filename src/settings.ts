@@ -22,7 +22,7 @@ export class FolderCountSettingTab extends PluginSettingTab {
     display(): void {
         const { containerEl } = this;
         containerEl.empty();
-        containerEl.createEl('h2', { text: 'File Explorer Folder Count' });
+        containerEl.createEl('h2', { text: 'Chosen Folder Count' });
 
         new Setting(containerEl)
             .setName('Folders to count')
