@@ -2,13 +2,15 @@ import { App, debounce, PluginSettingTab, Setting } from 'obsidian';
 import FolderCountPlugin from './main';
 
 export interface FolderCountSettings {
-    includedFolders: string[];  // paths of folders to show counts for; empty = show all
+    includedFolders: string[];  // paths/patterns of folders to show counts for; empty = show all
     showAllNumbers: boolean;    // keep showing counts on expanded folders
+    excludeIndexNotes: boolean; // exclude files named 'index' or matching their parent folder
 }
 
 export const DEFAULT_SETTINGS: FolderCountSettings = {
     includedFolders: [],
     showAllNumbers: false,
+    excludeIndexNotes: false,
 };
 
 export class FolderCountSettingTab extends PluginSettingTab {
@@ -53,6 +55,23 @@ export class FolderCountSettingTab extends PluginSettingTab {
             });
 
         new Setting(containerEl)
+            .setName('Exclude index-style notes')
+            .setDesc(
+                createFragment((f) => {
+                    f.appendText('Do not count files named ');
+                    f.createEl('code', { text: 'index' });
+                    f.appendText(' or files whose name matches their parent folder.');
+                })
+            )
+            .addToggle((toggle) =>
+                toggle.setValue(this.plugin.settings.excludeIndexNotes).onChange(async (value) => {
+                    this.plugin.settings.excludeIndexNotes = value;
+                    await this.plugin.saveSettings();
+                    this.plugin.reloadCount();
+                })
+            );
+
+        new Setting(containerEl)
             .setName('Always show numbers')
             .setDesc('Show counts even when a folder is expanded (not just when collapsed).')
             .addToggle((toggle) =>
@@ -60,6 +79,21 @@ export class FolderCountSettingTab extends PluginSettingTab {
                     document.body.toggleClass('oz-show-all-num', value);
                     this.plugin.settings.showAllNumbers = value;
                     this.plugin.saveSettings();
+                })
+            );
+
+        new Setting(containerEl)
+            .setName('Wildcard syntax')
+            .setDesc(
+                createFragment((f) => {
+                    f.createEl('code', { text: 'folder/name' });
+                    f.appendText(' — exact match');
+                    f.createEl('br');
+                    f.createEl('code', { text: 'folder/*' });
+                    f.appendText(' — direct children only');
+                    f.createEl('br');
+                    f.createEl('code', { text: 'folder/**' });
+                    f.appendText(' — all descendants at any depth');
                 })
             );
     }

@@ -16,10 +16,29 @@ const countFolderChildren = (folder: TFolder, filter: AbstractFileFilter): numbe
     return count;
 };
 
+/** Match a folder path against a single pattern.
+ *  - "a/b"    exact match
+ *  - "a/b/*"  direct children of a/b
+ *  - "a/b/**" all descendants of a/b at any depth
+ */
+const matchesPattern = (folderPath: string, pattern: string): boolean => {
+    if (pattern.endsWith('/**')) {
+        const prefix = pattern.slice(0, -3);
+        return folderPath === prefix || folderPath.startsWith(prefix + '/');
+    }
+    if (pattern.endsWith('/*')) {
+        const prefix = pattern.slice(0, -2);
+        const lastSlash = folderPath.lastIndexOf('/');
+        const parent = lastSlash >= 0 ? folderPath.slice(0, lastSlash) : '';
+        return parent === prefix;
+    }
+    return folderPath === pattern;
+};
+
 /** Returns true if this folder path should display a count badge. */
 const shouldShowCount = (folderPath: string, includedFolders: string[]): boolean => {
     if (includedFolders.length === 0) return true;
-    return includedFolders.includes(folderPath);
+    return includedFolders.some((pattern) => matchesPattern(folderPath, pattern));
 };
 
 const filterParent = (pathList: string[]): Set<string> => {

@@ -77,6 +77,13 @@ export default class FolderCountPlugin extends Plugin {
     }
 
     get fileFilter(): AbstractFileFilter {
-        return (af) => af instanceof TFile && af.extension === 'md';
+        return (af) => {
+            if (!(af instanceof TFile) || af.extension !== 'md') return false;
+            if (this.settings.excludeIndexNotes) {
+                if (af.basename.toLowerCase() === 'index') return false;
+                if (af.parent && af.basename === af.parent.name) return false;
+            }
+            return true;
+        };
     }
 }
